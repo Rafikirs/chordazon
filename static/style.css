@@ -167,6 +167,36 @@ h2 { font-size: 20px; letter-spacing: -.01em; }
 .dropzone:focus-within { border-color: var(--brand); outline: 2px solid var(--brand); outline-offset: 2px; }
 .dropzone.filled { border-style: solid; background: var(--soft); color: var(--fg); }
 
+.or-divider { display: flex; align-items: center; gap: 14px; margin-top: 18px; color: var(--muted); font-size: 14px; }
+.or-divider::before, .or-divider::after { content: ""; flex: 1; height: 1px; background: rgba(0, 56, 147, .3); }
+
+.url-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 0 18px;
+  color: var(--muted);
+  border: 1.5px dashed rgba(0, 56, 147, .55);
+  border-radius: 14px;
+  transition: border-color .15s, background .15s;
+}
+.url-box:hover, .url-box:focus-within { border-color: var(--brand); background: var(--soft); }
+.url-box .youtube-icon { flex: none; }
+.url-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+  padding: 16px 0;
+}
+.url-box input::placeholder { color: var(--muted); }
+.url-box.filled { border-style: solid; background: var(--soft); }
+
 .error { color: var(--danger); font-size: 14.5px; margin-top: 14px; text-align: center; }
 
 .button {
