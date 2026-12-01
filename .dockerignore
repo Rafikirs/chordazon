@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.mp3
+*.wav
+venv/
+README.md
+DEPLOY.md

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chordazón : find the chords of your favorite songs</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="description" content="Find a song, drop the audio file, get the lyrics with the chords as a PDF. Free, no sign-up.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="#/" aria-label="Chordazón, home">
+      <span class="logo-word">c<i class="logo-h">h</i>or<i class="logo-d">d</i>az<span class="logo-o"><span class="logo-bird-frame"><img class="logo-bird" src="hummingbird.png" alt=""></span>o</span>n</span>
+    </a>
+  </header>
+
+  <main class="main">
+    <!-- Step 1: choose the song and drop the audio -->
+    <section id="view-form">
+      <p class="subtitle">Find the chords of your favorite songs.</p>
+      <h1 class="bear-title"><span class="text">Which song do you want to play?<img class="bear" src="bear.png" alt=""></span></h1>
+
+      <div class="search" id="search">
+        <div class="field" id="field">
+          <svg class="magnifier" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="q" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="Song title or artist…"
+                 role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list"
+                 aria-label="Search for a song">
+          <span class="spinner" id="spinner" hidden aria-hidden="true"></span>
+        </div>
+        <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+        <p id="search-message" class="note" role="status" hidden></p>
+      </div>
+
+      <div id="chosen" class="chosen" hidden>
+        <div class="chosen-text">
+          <strong id="chosen-title"></strong>
+          <span id="chosen-detail"></span>
+        </div>
+        <button type="button" class="link-button" id="change">Change</button>
+      </div>
+
+      <label class="dropzone" id="dropzone" for="file">
+        <input id="file" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,audio/*">
+        <span id="dropzone-text"><b>Drop the audio file</b> of the song (mp3) or click to choose it</span>
+      </label>
+
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <button type="button" class="button" id="generate" disabled>Generate chords</button>
+
+      <p class="rights-note">Only upload audio files you have the right to use. The file is deleted as soon as the analysis is done.</p>
+    </section>
+
+    <!-- Step 2: wait -->
+    <section id="view-waiting" hidden>
+      <h1>Analyzing…</h1>
+      <div class="ring" aria-hidden="true"></div>
+      <p class="center" id="waiting-message" role="status">Getting ready…</p>
+      <p class="center note" id="waiting-time"></p>
+    </section>
+
+    <!-- Step 3: result -->
+    <section id="view-result" hidden>
+      <div class="result-header">
+        <h1 id="result-title"></h1>
+        <p id="result-artist"></p>
+        <span class="pill" id="result-key" hidden></span>
+      </div>
+      <div id="result-warnings"></div>
+      <div class="actions">
+        <a class="button" id="download-pdf" href="#">Download PDF</a>
+        <button type="button" class="button secondary" id="new-song">New song</button>
+      </div>
+      <pre class="sheet" id="sheet" tabindex="0"></pre>
+    </section>
+
+    <!-- Error -->
+    <section id="view-error" hidden>
+      <h1>Oops</h1>
+      <p class="center" id="error-message"></p>
+      <div class="actions"><button type="button" class="button" id="retry">Go back</button></div>
+    </section>
+  </main>
+
+
+  <footer class="footer">Free · no sign-up · lyrics: LRCLIB</footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

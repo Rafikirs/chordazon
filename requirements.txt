@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+python-multipart
+fpdf2
+lv-chordia
