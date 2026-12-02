@@ -3,13 +3,12 @@ Server of the Chordazón website.
 
 It does three things:
   1. /api/search : suggests songs while the user types (data from LRCLIB);
-  2. /api/jobs   : receives an audio file (or a YouTube link) + the chosen song, computes the chords in the
+  2. /api/jobs   : receives an audio file + the chosen song, computes the chords in the
                    background, fetches the lyrics and builds the PDF;
   3. serves the web page (the "static" folder).
 
 Run it with: python -m uvicorn server:app --port 8000
 """
-import glob
 import json
 import os
 import queue
@@ -27,7 +26,6 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 import engine
-import youtube
 
 # ----------------------------------------------------------------------
 # Settings
@@ -119,14 +117,9 @@ def minutes_seconds(seconds):
 def process(job):
     folder = job["folder"]
     start = time.time()
-    if job["youtube_url"]:
-        job["state"] = "downloading"
-        job["audio"] = youtube.download_audio(job["youtube_url"], folder)
-        print(f"DOWNLOAD finished in {time.time() - start:.1f}s", flush=True)
     job["state"] = "analyzing"
-    t_analysis = time.time()
     chords = engine.find_chords(job["audio"])
-    chords_time = time.time() - t_analysis
+    chords_time = time.time() - start
     audio_duration = max((c["end_time"] for c in chords), default=0)
 
     job["state"] = "lyrics"
@@ -184,11 +177,10 @@ def worker():
             print("Error while processing:", repr(e))
             job["state"], job["error"] = "error", "Could not analyze this audio file."
         finally:
-            for path in glob.glob(os.path.join(job["folder"], "audio.*")):
-                try:
-                    os.remove(path)                      # the audio is never kept
-                except OSError:
-                    pass
+            try:
+                os.remove(job["audio"])                  # the audio is never kept
+            except OSError:
+                pass
 
 
 def cleaner():
@@ -206,39 +198,29 @@ threading.Thread(target=cleaner, daemon=True).start()
 
 
 @app.post("/api/jobs")
-async def create_job(track_id: int = Form(...), file: UploadFile | None = File(None), youtube_url: str = Form("")):
-    youtube_url = youtube_url.strip()
-    if bool(file and file.filename) == bool(youtube_url):
-        raise HTTPException(400, "Please provide either an audio file or a YouTube link.")
-    if youtube_url:
-        youtube_url = youtube.clean_url(youtube_url)
-        if not youtube_url:
-            raise HTTPException(400, "This does not look like a YouTube link.")
-    else:
-        extension = os.path.splitext(file.filename or "")[1].lower()
-        if extension not in EXTENSIONS:
-            raise HTTPException(400, "Unsupported format. Please use an mp3, wav, m4a, ogg or flac file.")
+async def create_job(track_id: int = Form(...), file: UploadFile = File(...)):
+    extension = os.path.splitext(file.filename or "")[1].lower()
+    if extension not in EXTENSIONS:
+        raise HTTPException(400, "Unsupported format. Please use an mp3, wav, m4a, ogg or flac file.")
     if JOB_QUEUE.qsize() >= MAX_QUEUE_SIZE:
         raise HTTPException(429, "The site is very busy right now, please try again in a few minutes.")
     job_id = uuid.uuid4().hex
     folder = os.path.join(WORK_DIR, job_id)
     os.makedirs(folder)
-    audio_path = None
-    if not youtube_url:
-        audio_path = os.path.join(folder, "audio" + extension)
-        size = 0
-        with open(audio_path, "wb") as out:
-            while True:
-                chunk = await file.read(1024 * 1024)
-                if not chunk:
-                    break
-                size += len(chunk)
-                if size > MAX_UPLOAD_SIZE:
-                    out.close()
-                    shutil.rmtree(folder, ignore_errors=True)
-                    raise HTTPException(413, "File too large (30 MB maximum).")
-                out.write(chunk)
-    JOBS[job_id] = {"state": "queued", "track_id": track_id, "audio": audio_path, "youtube_url": youtube_url,
+    audio_path = os.path.join(folder, "audio" + extension)
+    size = 0
+    with open(audio_path, "wb") as out:
+        while True:
+            chunk = await file.read(1024 * 1024)
+            if not chunk:
+                break
+            size += len(chunk)
+            if size > MAX_UPLOAD_SIZE:
+                out.close()
+                shutil.rmtree(folder, ignore_errors=True)
+                raise HTTPException(413, "File too large (30 MB maximum).")
+            out.write(chunk)
+    JOBS[job_id] = {"state": "queued", "track_id": track_id, "audio": audio_path,
                     "folder": folder, "created": time.time()}
     JOB_QUEUE.put(job_id)
     return {"id": job_id}

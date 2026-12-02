@@ -13,7 +13,6 @@ const views = {
 const state = {
   track: null,        // chosen song: { id, title, artist, album, duration }
   file: null,         // chosen audio file
-  youtubeUrl: "",     // pasted YouTube link (used instead of a file)
   suggestions: [],
   active: -1,         // suggestion row highlighted with the keyboard
   timer: null,        // pause before querying the server
@@ -244,7 +243,6 @@ function takeFile(file) {
     return;
   }
   state.file = file;
-  clearYoutubeLink();
   dropzone.classList.add("filled");
   setText($("dropzone-text"), `${file.name} (${(file.size / 1048576).toFixed(1)} MB) · click to change`);
   updateButton();
@@ -259,37 +257,8 @@ for (const eventName of ["dragleave", "drop"]) {
 }
 dropzone.addEventListener("drop", (e) => takeFile(e.dataTransfer.files[0]));
 
-// ------------------------------------------------------------------
-// YouTube link (used instead of an audio file)
-// ------------------------------------------------------------------
-const youtubeInput = $("youtube-url");
-const YOUTUBE_PATTERN = /^https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//i;
-
-function clearYoutubeLink() {
-  state.youtubeUrl = "";
-  youtubeInput.value = "";
-  youtubeInput.parentElement.classList.remove("filled");
-}
-
-function clearFile() {
-  state.file = null;
-  fileInput.value = "";
-  dropzone.classList.remove("filled");
-  resetDropzoneText();
-}
-
-youtubeInput.addEventListener("input", () => {
-  showFormError("");
-  const text = youtubeInput.value.trim();
-  youtubeInput.parentElement.classList.toggle("filled", text !== "");
-  if (text && state.file) clearFile();                 // a link replaces the file
-  state.youtubeUrl = YOUTUBE_PATTERN.test(text) ? text : "";
-  if (text && !state.youtubeUrl) showFormError("This does not look like a YouTube link.");
-  updateButton();
-});
-
 function updateButton() {
-  $("generate").disabled = !(state.track && (state.file || state.youtubeUrl));
+  $("generate").disabled = !(state.track && state.file);
 }
 
 // ------------------------------------------------------------------
@@ -297,7 +266,6 @@ function updateButton() {
 // ------------------------------------------------------------------
 const MESSAGES = {
   queued: "Your request is in the queue…",
-  downloading: "Downloading the audio from YouTube…",
   analyzing: "Listening to the song and detecting the chords…",
   lyrics: "Fetching the lyrics…",
   pdf: "Laying out the PDF…",
@@ -308,13 +276,12 @@ $("generate").addEventListener("click", async () => {
   $("generate").disabled = true;
   const formData = new FormData();
   formData.append("track_id", state.track.id);
-  if (state.file) formData.append("file", state.file);
-  else formData.append("youtube_url", state.youtubeUrl);
+  formData.append("file", state.file);
   try {
     const response = await fetch("/api/jobs", { method: "POST", body: formData });
     if (!response.ok) {
       const detail = (await response.json().catch(() => ({}))).detail;
-      throw new Error(detail || "Could not send your request.");
+      throw new Error(detail || "Could not send the file.");
     }
     const { id } = await response.json();
     navigate(`#/analyzing/${id}`);
@@ -407,8 +374,10 @@ function resetDropzoneText() {
 
 function startOver() {
   state.track = null;
-  clearFile();
-  clearYoutubeLink();
+  state.file = null;
+  fileInput.value = "";
+  dropzone.classList.remove("filled");
+  resetDropzoneText();
   $("chosen").hidden = true;
   $("search").hidden = false;
   searchInput.value = "";

@@ -14,7 +14,6 @@ Search for a song, drop its audio file, get the lyrics with the chords above the
 | ------------------ | -------------------------------------------------- |
 | `server.py`        | HTTP API and background job queue                  |
 | `engine.py`        | chord detection, alignment, PDF creation           |
-| `youtube.py`       | downloads the audio of a YouTube video (yt-dlp)    |
 | `static/`          | web page, images and favicons                      |
 | `fonts/`           | fonts used in the PDF                              |
 | `Dockerfile`       | recipe of the container image (used by Cloud Run)  |
@@ -25,8 +24,8 @@ Search for a song, drop its audio file, get the lyrics with the chords above the
 | Route                          | Purpose                                              |
 | ------------------------------ | ---------------------------------------------------- |
 | `GET /api/search?q=...`        | song suggestions that have synced lyrics             |
-| `POST /api/jobs`               | form fields `track_id` and either `file` or `youtube_url`; returns a job id |
-| `GET /api/jobs/{id}`           | job state: `queued`, `downloading`, `analyzing`, `lyrics`, `pdf`, `done`, `error` |
+| `POST /api/jobs`               | form fields `track_id` and `file`; returns a job id  |
+| `GET /api/jobs/{id}`           | job state: `queued`, `analyzing`, `lyrics`, `pdf`, `done`, `error` |
 | `GET /api/jobs/{id}/pdf`       | the chord sheet as a PDF                             |
 | `GET /api/jobs/{id}/txt`       | the chord sheet as plain text                        |
 
