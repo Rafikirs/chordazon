@@ -254,3 +254,27 @@ h2 { font-size: 20px; letter-spacing: -.01em; }
 @media (prefers-reduced-motion: reduce) {
   .spinner, .ring { animation-duration: 3s; }
 }
+
+/* ---- "How it works" and FAQ section ---- */
+.about { margin-top: 64px; }
+.about h2 { font-size: 26px; letter-spacing: -.02em; text-align: center; color: var(--fg); font-weight: 700; }
+.about-lead { text-align: center; color: var(--muted); margin-top: 6px; font-size: 15.5px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+.step { background: rgba(255, 255, 255, .55); border: 1px solid var(--line2); border-radius: 14px; padding: 18px 16px; }
+.step-number {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--brand); color: #fff; font-weight: 700; font-size: 15px;
+}
+.step h3 { margin-top: 10px; font-size: 16.5px; color: var(--fg); }
+.step p { margin-top: 4px; font-size: 14px; color: var(--muted); line-height: 1.45; }
+.faq { margin-top: 44px; }
+.faq h2 { font-size: 22px; }
+.qa { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.qa > div { border-left: 3px solid var(--brand); padding-left: 14px; }
+.qa h3 { font-size: 15.5px; color: var(--fg); }
+.qa p { margin-top: 3px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+@media (max-width: 640px) {
+  .steps { grid-template-columns: 1fr; }
+}
